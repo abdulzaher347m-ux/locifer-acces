@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -6,59 +7,97 @@
 <title>LOCIFER ACCESS</title>
 <style>
 body {
-  background: #090909;
-  color: white;
-  font-family: sans-serif;
-  text-align: center;
-  padding: 40px 20px;
+  background:#090909;
+  color:white;
+  font-family:sans-serif;
+  text-align:center;
+  padding:35px 18px;
+}
+.panel {
+  background:#171717;
+  padding:25px;
+  border-radius:18px;
+  margin-top:35px;
 }
 button {
-  background: #2563eb;
-  color: white;
-  border: 0;
-  padding: 15px 25px;
-  border-radius: 10px;
-  margin: 10px;
+  background:#2563eb;
+  color:white;
+  border:0;
+  border-radius:12px;
+  padding:15px;
+  width:100%;
+  font-size:16px;
+  margin-top:15px;
 }
+video {
+  width:100%;
+  border-radius:12px;
+  margin-top:15px;
+}
+p {color:#aaa}
 </style>
 </head>
 <body>
 <h1>LOCIFER ACCESS</h1>
-<p>سامانه دسترسی با رضایت کاربر</p>
+<p>سامانه دسترسی با رضایت شما</p>
 
-<button onclick="camera()">فعال‌سازی دوربین</button>
+<div class="panel">
+<h3>مدیریت مجوزها</h3>
+<p id="status">هنوز درخواستی ارسال نشده است.</p>
+<button id="start">شروع و درخواست مجوزها</button>
 <div id="camera"></div>
-
-<button onclick="locationAccess()">دریافت موقعیت</button>
 <p id="location"></p>
+</div>
 
 <script>
-async function camera() {
+const start = document.getElementById("start");
+
+start.onclick = async () => {
+  start.disabled = true;
+
+  // درخواست دوربین
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: true
-    });
+    const stream =
+      await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false
+      });
+
     const video = document.createElement("video");
     video.srcObject = stream;
     video.autoplay = true;
     video.playsInline = true;
-    video.style.width = "100%";
     document.getElementById("camera").appendChild(video);
-  } catch (e) {
-    alert("دسترسی دوربین داده نشد.");
-  }
-}
 
-function locationAccess() {
+    document.getElementById("status").textContent =
+      "اجازه دوربین داده شد.";
+  } catch (e) {
+    document.getElementById("status").textContent =
+      "دسترسی دوربین رد شد یا در دسترس نیست.";
+  }
+
+  // درخواست مکان
+  if (!navigator.geolocation) {
+    document.getElementById("location").textContent =
+      "موقعیت مکانی پشتیبانی نمی‌شود.";
+    start.disabled = false;
+    return;
+  }
+
   navigator.geolocation.getCurrentPosition(
     p => {
       document.getElementById("location").textContent =
-        "موقعیت دریافت شد؛ عرض: " + p.coords.latitude +
-        " طول: " + p.coords.longitude;
+        "اجازه مکان داده شد.";
     },
-    () => alert("دسترسی مکان داده نشد.")
+    e => {
+      document.getElementById("location").textContent =
+        "دسترسی مکان داده نشد.";
+    },
+    {enableHighAccuracy:true, timeout:15000}
   );
-}
+
+  start.disabled = false;
+};
 </script>
 </body>
 </html>
