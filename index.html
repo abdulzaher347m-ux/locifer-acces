@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOCIFER ACCESS</title>
+<style>
+body {
+  background: #090909;
+  color: white;
+  font-family: sans-serif;
+  text-align: center;
+  padding: 40px 20px;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: 0;
+  padding: 15px 25px;
+  border-radius: 10px;
+  margin: 10px;
+}
+</style>
+</head>
+<body>
+<h1>LOCIFER ACCESS</h1>
+<p>سامانه دسترسی با رضایت کاربر</p>
+
+<button onclick="camera()">فعال‌سازی دوربین</button>
+<div id="camera"></div>
+
+<button onclick="locationAccess()">دریافت موقعیت</button>
+<p id="location"></p>
+
+<script>
+async function camera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: true
+    });
+    const video = document.createElement("video");
+    video.srcObject = stream;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.style.width = "100%";
+    document.getElementById("camera").appendChild(video);
+  } catch (e) {
+    alert("دسترسی دوربین داده نشد.");
+  }
+}
+
+function locationAccess() {
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      document.getElementById("location").textContent =
+        "موقعیت دریافت شد؛ عرض: " + p.coords.latitude +
+        " طول: " + p.coords.longitude;
+    },
+    () => alert("دسترسی مکان داده نشد.")
+  );
+}
+</script>
+</body>
+</html>
