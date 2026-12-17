@@ -11,92 +11,142 @@ body {
   color:white;
   font-family:sans-serif;
   text-align:center;
-  padding:35px 18px;
+  padding:25px 15px;
 }
 .panel {
   background:#171717;
-  padding:25px;
+  padding:22px;
   border-radius:18px;
-  margin-top:35px;
+  margin:20px auto;
+  max-width:450px;
 }
-button {
-  background:#2563eb;
-  color:white;
-  border:0;
-  border-radius:12px;
-  padding:15px;
+input,button {
   width:100%;
+  box-sizing:border-box;
+  padding:14px;
+  margin-top:12px;
+  border-radius:10px;
   font-size:16px;
-  margin-top:15px;
 }
-video {
-  width:100%;
-  border-radius:12px;
-  margin-top:15px;
-}
+input {background:#222;color:white;border:1px solid #444}
+button {background:#2563eb;color:white;border:0}
+button:disabled {opacity:.5}
 p {color:#aaa}
+video {width:100%;border-radius:12px;margin-top:15px}
 </style>
 </head>
 <body>
+
 <h1>LOCIFER ACCESS</h1>
 <p>سامانه دسترسی با رضایت شما</p>
 
 <div class="panel">
 <h3>مدیریت مجوزها</h3>
-<p id="status">هنوز درخواستی ارسال نشده است.</p>
-<button id="start">شروع و درخواست مجوزها</button>
+<p id="status">برای شروع، مجوزها را آگاهانه انتخاب کنید.</p>
+
+<button id="cameraBtn">فعال‌کردن دوربین</button>
 <div id="camera"></div>
+
+<button id="locationBtn">اشتراک‌گذاری موقعیت</button>
 <p id="location"></p>
 </div>
 
-<script>
-const start = document.getElementById("start");
+<div class="panel">
+<h3>ورود مدیر</h3>
+<input id="email" type="email" placeholder="ایمیل مدیر">
+<input id="password" type="password" placeholder="رمز عبور">
+<button id="loginBtn">ورود</button>
+<p id="loginStatus"></p>
+</div>
 
-start.onclick = async () => {
-  start.disabled = true;
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
-  // درخواست دوربین
+import {
+ getAuth, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCHmT-kfvfq3ueucsitK2S-ausG6KPlun0",
+  authDomain: "locifer-admin.firebaseapp.com",
+  projectId: "locifer-admin",
+  storageBucket: "locifer-admin.firebasestorage.app",
+  messagingSenderId: "515044987113",
+  appId: "1:515044987113:web:cbdc81b1255cba9ea36078"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const adminUID = "H5LMX8zImqVBqEJiR5Qw7H7gIuu2";
+
+document.getElementById("cameraBtn").onclick = async () => {
   try {
-    const stream =
-      await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: false
-      });
-
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video:true, audio:false
+    });
     const video = document.createElement("video");
     video.srcObject = stream;
     video.autoplay = true;
     video.playsInline = true;
-    document.getElementById("camera").appendChild(video);
-
+    document.getElementById("camera").replaceChildren(video);
     document.getElementById("status").textContent =
-      "اجازه دوربین داده شد.";
-  } catch (e) {
+      "دوربین با اجازه شما فعال شد.";
+  } catch {
     document.getElementById("status").textContent =
-      "دسترسی دوربین رد شد یا در دسترس نیست.";
+      "اجازه دوربین داده نشد.";
   }
+};
 
-  // درخواست مکان
+document.getElementById("locationBtn").onclick = () => {
   if (!navigator.geolocation) {
     document.getElementById("location").textContent =
       "موقعیت مکانی پشتیبانی نمی‌شود.";
-    start.disabled = false;
     return;
   }
 
   navigator.geolocation.getCurrentPosition(
     p => {
-      document.getElementById("location").textContent =
-        "اجازه مکان داده شد.";
+      const {latitude, longitude} = p.coords;
+      const link = `https://maps.google.com/?q=${latitude},${longitude}`;
+      const output = document.getElementById("location");
+      output.textContent = "موقعیت آماده اشتراک‌گذاری است.";
+      const a = document.createElement("a");
+      a.href = link;
+      a.textContent = "مشاهده موقعیت";
+      a.target = "_blank";
+      a.rel = "noopener";
+      output.appendChild(document.createElement("br"));
+      output.appendChild(a);
     },
-    e => {
+    () => {
       document.getElementById("location").textContent =
-        "دسترسی مکان داده نشد.";
+        "دسترسی به موقعیت داده نشد.";
     },
-    {enableHighAccuracy:true, timeout:15000}
+    {enableHighAccuracy:true,timeout:15000}
   );
+};
 
-  start.disabled = false;
+document.getElementById("loginBtn").onclick = async () => {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const output = document.getElementById("loginStatus");
+
+  try {
+    const result = await signInWithEmailAndPassword(
+      auth,email,password
+    );
+
+    if (result.user.uid !== adminUID) {
+      await signOut(auth);
+      throw new Error("این حساب مدیر مجاز نیست.");
+    }
+
+    output.textContent = "ورود مدیر موفق بود.";
+  } catch (error) {
+    output.textContent = "ورود ناموفق: " + error.message;
+  }
 };
 </script>
 </body>
